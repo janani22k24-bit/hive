@@ -92,6 +92,14 @@ class _DashboardScreenState extends State<DashboardScreen> {
   }
 
   String _filter = 'All';
+  bool _suggestionDismissed = false;
+
+  _HabitItem? get _mostMissedHabit {
+    final pending = _habits.where((h) => !h.completed).toList();
+    if (pending.isEmpty) return null;
+    pending.sort((a, b) => a.streakDays.compareTo(b.streakDays));
+    return pending.first;
+  }
 
   List<int> get _filteredIndices {
     final indices = <int>[];
@@ -371,7 +379,64 @@ class _DashboardScreenState extends State<DashboardScreen> {
               ),
             ),
           ),
-          const SizedBox(height: 20),
+          const SizedBox(height: 16),
+
+          // Smart Suggestions Card
+          if (!_suggestionDismissed && _mostMissedHabit != null)
+            Padding(
+              padding: const EdgeInsets.only(bottom: 16),
+              child: Card(
+                color: colors.secondaryContainer,
+                child: Padding(
+                  padding: const EdgeInsets.all(16),
+                  child: Column(
+                    crossAxisAlignment: CrossAxisAlignment.start,
+                    children: [
+                      Row(
+                        children: [
+                          Icon(Icons.lightbulb_outline_rounded, color: colors.onSecondaryContainer),
+                          const SizedBox(width: 8),
+                          Text(
+                            'Smart Suggestion',
+                            style: textTheme.titleSmall?.copyWith(
+                              fontWeight: FontWeight.w800,
+                              color: colors.onSecondaryContainer,
+                            ),
+                          ),
+                          const Spacer(),
+                          IconButton(
+                            onPressed: () => setState(() => _suggestionDismissed = true),
+                            icon: Icon(Icons.close, size: 18, color: colors.onSecondaryContainer),
+                            visualDensity: VisualDensity.compact,
+                            tooltip: 'Dismiss',
+                          ),
+                        ],
+                      ),
+                      const SizedBox(height: 6),
+                      Text(
+                        '"${_mostMissedHabit!.title}" is frequently missed. Try pairing it right after a completed morning habit or setting a smaller daily goal.',
+                        style: textTheme.bodySmall?.copyWith(
+                          color: colors.onSecondaryContainer,
+                        ),
+                      ),
+                      const SizedBox(height: 10),
+                      Align(
+                        alignment: Alignment.centerRight,
+                        child: FilledButton.tonal(
+                          onPressed: () {
+                            final targetIndex = _habits.indexOf(_mostMissedHabit!);
+                            if (targetIndex != -1) {
+                              _editHabit(targetIndex);
+                            }
+                          },
+                          child: const Text('Adjust Goal'),
+                        ),
+                      ),
+                    ],
+                  ),
+                ),
+              ),
+            ),
 
           // Daily Habits Section
           Row(
