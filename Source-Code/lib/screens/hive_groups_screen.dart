@@ -41,6 +41,7 @@ class HiveGroupsScreen extends StatefulWidget {
 
 class _HiveGroupsScreenState extends State<HiveGroupsScreen> {
   final _random = math.Random();
+  String _selectedTab = 'Hives';
   final List<_HiveGroup> _groups = [
     _HiveGroup(
       name: 'Morning Water Savers',
@@ -464,8 +465,17 @@ class _HiveGroupsScreenState extends State<HiveGroupsScreen> {
               ),
             ],
           ),
-          const SizedBox(height: 20),
-          ..._groups.map((group) {
+          const SizedBox(height: 16),
+          SegmentedButton<String>(
+            segments: const [
+              ButtonSegment(value: 'Hives', icon: Icon(Icons.hive_outlined), label: Text('My Hives')),
+              ButtonSegment(value: 'Leaderboard', icon: Icon(Icons.leaderboard_outlined), label: Text('Leaderboard')),
+            ],
+            selected: {_selectedTab},
+            onSelectionChanged: (selection) => setState(() => _selectedTab = selection.first),
+          ),
+          const SizedBox(height: 16),
+          if (_selectedTab == 'Leaderboard') ..._buildLeaderboard(colors, textTheme) else ..._groups.map((group) {
             return Padding(
               padding: const EdgeInsets.only(bottom: 12),
               child: Card(
@@ -559,5 +569,113 @@ class _HiveGroupsScreenState extends State<HiveGroupsScreen> {
         ],
       ),
     );
+  }
+
+  List<Widget> _buildLeaderboard(ColorScheme colors, TextTheme textTheme) {
+    final rankedMembers = <_HiveMember>[
+      const _HiveMember(
+        name: 'You (Host)',
+        initials: 'YO',
+        avatarColor: Color(0xFF177B86),
+        progress: 0.92,
+        streakDays: 9,
+      ),
+      const _HiveMember(
+        name: 'Aarav Patel',
+        initials: 'AP',
+        avatarColor: Color(0xFF2E7D32),
+        progress: 0.86,
+        streakDays: 7,
+      ),
+      const _HiveMember(
+        name: 'Maya Lin',
+        initials: 'ML',
+        avatarColor: Color(0xFF6A1B9A),
+        progress: 0.78,
+        streakDays: 6,
+      ),
+      const _HiveMember(
+        name: 'Sofia Gomez',
+        initials: 'SG',
+        avatarColor: Color(0xFF00838F),
+        progress: 0.72,
+        streakDays: 5,
+      ),
+      const _HiveMember(
+        name: 'Liam Carter',
+        initials: 'LC',
+        avatarColor: Color(0xFFD84315),
+        progress: 0.64,
+        streakDays: 3,
+      ),
+    ]..sort((a, b) {
+        final byProgress = b.progress.compareTo(a.progress);
+        return byProgress != 0 ? byProgress : b.streakDays.compareTo(a.streakDays);
+      });
+
+    return List.generate(rankedMembers.length, (index) {
+      final member = rankedMembers[index];
+      final rank = index + 1;
+      final percent = (member.progress * 100).round();
+      final Color? medalColor = rank == 1
+          ? const Color(0xFFFFB300)
+          : rank == 2
+              ? const Color(0xFF90A4AE)
+              : rank == 3
+                  ? const Color(0xFFBF6E3C)
+                  : null;
+
+      return Padding(
+        padding: const EdgeInsets.only(bottom: 10),
+        child: Card(
+          child: ListTile(
+            leading: Row(
+              mainAxisSize: MainAxisSize.min,
+              children: [
+                SizedBox(
+                  width: 28,
+                  child: medalColor != null
+                      ? Icon(Icons.emoji_events_rounded, color: medalColor, size: 22)
+                      : Text(
+                          '#$rank',
+                          style: textTheme.titleSmall?.copyWith(
+                            fontWeight: FontWeight.w800,
+                            color: colors.onSurfaceVariant,
+                          ),
+                        ),
+                ),
+                const SizedBox(width: 6),
+                CircleAvatar(
+                  backgroundColor: member.avatarColor,
+                  child: Text(
+                    member.initials,
+                    style: const TextStyle(color: Colors.white, fontWeight: FontWeight.w700),
+                  ),
+                ),
+              ],
+            ),
+            title: Text(
+              member.name,
+              style: const TextStyle(fontWeight: FontWeight.w700),
+            ),
+            subtitle: Text('${member.streakDays} day streak'),
+            trailing: Container(
+              padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 6),
+              decoration: BoxDecoration(
+                color: colors.primaryContainer,
+                borderRadius: BorderRadius.circular(14),
+              ),
+              child: Text(
+                '$percent%',
+                style: textTheme.labelLarge?.copyWith(
+                  fontWeight: FontWeight.w800,
+                  color: colors.onPrimaryContainer,
+                ),
+              ),
+            ),
+          ),
+        ),
+      );
+    });
   }
 }
