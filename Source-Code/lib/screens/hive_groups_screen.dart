@@ -468,14 +468,20 @@ class _HiveGroupsScreenState extends State<HiveGroupsScreen> {
           const SizedBox(height: 16),
           SegmentedButton<String>(
             segments: const [
-              ButtonSegment(value: 'Hives', icon: Icon(Icons.hive_outlined), label: Text('My Hives')),
-              ButtonSegment(value: 'Leaderboard', icon: Icon(Icons.leaderboard_outlined), label: Text('Leaderboard')),
+              ButtonSegment(value: 'Hives', icon: Icon(Icons.hive_outlined), label: Text('Hives')),
+              ButtonSegment(value: 'Leaderboard', icon: Icon(Icons.leaderboard_outlined), label: Text('Ranks')),
+              ButtonSegment(value: 'Activity', icon: Icon(Icons.timeline_outlined), label: Text('Activity')),
             ],
             selected: {_selectedTab},
             onSelectionChanged: (selection) => setState(() => _selectedTab = selection.first),
           ),
           const SizedBox(height: 16),
-          if (_selectedTab == 'Leaderboard') ..._buildLeaderboard(colors, textTheme) else ..._groups.map((group) {
+          if (_selectedTab == 'Leaderboard')
+            ..._buildLeaderboard(colors, textTheme)
+          else if (_selectedTab == 'Activity')
+            ..._buildActivityFeed(colors, textTheme)
+          else
+            ..._groups.map((group) {
             return Padding(
               padding: const EdgeInsets.only(bottom: 12),
               child: Card(
@@ -677,5 +683,77 @@ class _HiveGroupsScreenState extends State<HiveGroupsScreen> {
         ),
       );
     });
+  }
+
+  List<Widget> _buildActivityFeed(ColorScheme colors, TextTheme textTheme) {
+    final activities = [
+      (
+        name: 'Aarav Patel',
+        initials: 'AP',
+        color: const Color(0xFF2E7D32),
+        action: 'completed "Check Rainwater Tank Level"',
+        hive: 'Morning Water Savers',
+        time: '12m ago',
+        icon: Icons.check_circle_outline,
+      ),
+      (
+        name: 'Maya Lin',
+        initials: 'ML',
+        color: const Color(0xFF6A1B9A),
+        action: 'reached a 6-day conservation streak',
+        hive: 'Eco Roof Collective',
+        time: '45m ago',
+        icon: Icons.local_fire_department_outlined,
+      ),
+      (
+        name: 'Sofia Gomez',
+        initials: 'SG',
+        color: const Color(0xFF00838F),
+        action: 'logged 18 L of harvested water usage',
+        hive: 'Morning Water Savers',
+        time: '2h ago',
+        icon: Icons.water_drop_outlined,
+      ),
+      (
+        name: 'Liam Carter',
+        initials: 'LC',
+        color: const Color(0xFFD84315),
+        action: 'joined Eco Roof Collective',
+        hive: 'Eco Roof Collective',
+        time: '5h ago',
+        icon: Icons.group_add_outlined,
+      ),
+    ];
+
+    return activities.map((item) {
+      return Padding(
+        padding: const EdgeInsets.only(bottom: 10),
+        child: Card(
+          child: ListTile(
+            leading: CircleAvatar(
+              backgroundColor: item.color,
+              child: Text(
+                item.initials,
+                style: const TextStyle(color: Colors.white, fontWeight: FontWeight.w700),
+              ),
+            ),
+            title: RichText(
+              text: TextSpan(
+                style: textTheme.bodyMedium?.copyWith(color: colors.onSurface),
+                children: [
+                  TextSpan(text: item.name, style: const TextStyle(fontWeight: FontWeight.w700)),
+                  TextSpan(text: ' ${item.action}'),
+                ],
+              ),
+            ),
+            subtitle: Padding(
+              padding: const EdgeInsets.only(top: 4),
+              child: Text('${item.hive} • ${item.time}'),
+            ),
+            trailing: Icon(item.icon, color: colors.primary, size: 20),
+          ),
+        ),
+      );
+    }).toList();
   }
 }
