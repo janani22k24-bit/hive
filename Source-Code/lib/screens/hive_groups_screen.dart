@@ -135,6 +135,84 @@ class _HiveGroupsScreenState extends State<HiveGroupsScreen> {
     descController.dispose();
   }
 
+  Future<void> _showJoinGroupDialog() async {
+    final formKey = GlobalKey<FormState>();
+    final codeController = TextEditingController();
+
+    final joined = await showDialog<bool>(
+      context: context,
+      builder: (dialogContext) {
+        return AlertDialog(
+          title: const Text('Join Hive'),
+          content: Form(
+            key: formKey,
+            child: TextFormField(
+              controller: codeController,
+              textCapitalization: TextCapitalization.characters,
+              decoration: const InputDecoration(
+                labelText: 'Invitation Code',
+                hintText: 'e.g., HIVE-9421',
+                prefixIcon: Icon(Icons.vpn_key_outlined),
+                border: OutlineInputBorder(),
+              ),
+              validator: (value) {
+                final code = value?.trim().toUpperCase() ?? '';
+                if (code.isEmpty) {
+                  return 'Please enter an invitation code';
+                }
+                if (!code.startsWith('HIVE-') || code.length < 7) {
+                  return 'Enter a valid code (e.g., HIVE-9421)';
+                }
+                return null;
+              },
+            ),
+          ),
+          actions: [
+            TextButton(
+              onPressed: () => Navigator.of(dialogContext).pop(false),
+              child: const Text('Cancel'),
+            ),
+            FilledButton(
+              onPressed: () {
+                if (formKey.currentState?.validate() ?? false) {
+                  Navigator.of(dialogContext).pop(true);
+                }
+              },
+              child: const Text('Join'),
+            ),
+          ],
+        );
+      },
+    );
+
+    if (joined == true && mounted) {
+      final code = codeController.text.trim().toUpperCase();
+      final alreadyJoined = _groups.any((g) => g.inviteCode.toUpperCase() == code);
+      if (alreadyJoined) {
+        ScaffoldMessenger.of(context).showSnackBar(
+          SnackBar(content: Text('You are already a member of $code')),
+        );
+      } else {
+        setState(() {
+          _groups.insert(
+            0,
+            _HiveGroup(
+              name: 'Community Hive ($code)',
+              description: 'Joined via invitation code',
+              inviteCode: code,
+              memberCount: 5,
+            ),
+          );
+        });
+        ScaffoldMessenger.of(context).showSnackBar(
+          SnackBar(content: Text('Joined Hive $code!')),
+        );
+      }
+    }
+
+    codeController.dispose();
+  }
+
   Future<void> _copyCode(String code) async {
     await Clipboard.setData(ClipboardData(text: code));
     if (!mounted) return;
@@ -173,10 +251,16 @@ class _HiveGroupsScreenState extends State<HiveGroupsScreen> {
                   ],
                 ),
               ),
+              FilledButton.tonalIcon(
+                onPressed: _showJoinGroupDialog,
+                icon: const Icon(Icons.login_rounded, size: 18),
+                label: const Text('Join'),
+              ),
+              const SizedBox(width: 8),
               FilledButton.icon(
                 onPressed: _showCreateGroupDialog,
                 icon: const Icon(Icons.group_add_outlined, size: 18),
-                label: const Text('Create Hive'),
+                label: const Text('Create'),
               ),
             ],
           ),
