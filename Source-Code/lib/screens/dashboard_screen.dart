@@ -9,14 +9,16 @@ class _HabitItem {
     required this.dailyGoal,
     required this.icon,
     required this.streakDays,
+    int? bestStreakDays,
     this.completed = false,
-  });
+  }) : bestStreakDays = bestStreakDays ?? streakDays;
 
   String title;
   String category;
   String dailyGoal;
   IconData icon;
-  final int streakDays;
+  int streakDays;
+  int bestStreakDays;
   bool completed;
 }
 
@@ -67,7 +69,19 @@ class _DashboardScreenState extends State<DashboardScreen> {
 
   int get _completedCount => _habits.where((h) => h.completed).length;
   double get _progress => _habits.isEmpty ? 0 : _completedCount / _habits.length;
-  int get _currentStreak => 7;
+
+  int get _currentStreak {
+    final completed = _habits.where((h) => h.completed).toList();
+    if (completed.isEmpty) return 0;
+    return completed.map((h) => h.streakDays).reduce((a, b) => a > b ? a : b);
+  }
+
+  int get _longestStreak {
+    if (_habits.isEmpty) return 0;
+    final maxBest = _habits.map((h) => h.bestStreakDays).reduce((a, b) => a > b ? a : b);
+    return _currentStreak > maxBest ? _currentStreak : maxBest;
+  }
+
   String _filter = 'All';
 
   List<int> get _filteredIndices {
@@ -83,7 +97,19 @@ class _DashboardScreenState extends State<DashboardScreen> {
   }
 
   void _toggleHabitStatus(int index, bool completed) {
-    setState(() => _habits[index].completed = completed);
+    setState(() {
+      final habit = _habits[index];
+      if (habit.completed == completed) return;
+      habit.completed = completed;
+      if (completed) {
+        habit.streakDays += 1;
+        if (habit.streakDays > habit.bestStreakDays) {
+          habit.bestStreakDays = habit.streakDays;
+        }
+      } else if (habit.streakDays > 0) {
+        habit.streakDays -= 1;
+      }
+    });
     final habit = _habits[index];
     ScaffoldMessenger.of(context)
       ..hideCurrentSnackBar()
@@ -257,9 +283,18 @@ class _DashboardScreenState extends State<DashboardScreen> {
                       Expanded(
                         child: _StatTile(
                           icon: Icons.local_fire_department_outlined,
-                          label: 'Best Streak',
+                          label: 'Current Streak',
                           value: '$_currentStreak Days',
                           color: colors.tertiary,
+                        ),
+                      ),
+                      const SizedBox(width: 12),
+                      Expanded(
+                        child: _StatTile(
+                          icon: Icons.emoji_events_outlined,
+                          label: 'Longest Streak',
+                          value: '$_longestStreak Days',
+                          color: colors.secondary,
                         ),
                       ),
                     ],
