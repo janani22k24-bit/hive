@@ -1,6 +1,7 @@
 import 'package:material_ui/material_ui.dart';
 
 import 'create_habit_screen.dart';
+import 'monthly_analytics_screen.dart';
 import 'nudges_screen.dart';
 
 class _HabitItem {
@@ -215,6 +216,15 @@ class _DashboardScreenState extends State<DashboardScreen> {
               Row(
                 mainAxisSize: MainAxisSize.min,
                 children: [
+                  IconButton(
+                    onPressed: () {
+                      Navigator.of(context).push(
+                        MaterialPageRoute(builder: (_) => const MonthlyAnalyticsScreen()),
+                      );
+                    },
+                    icon: const Icon(Icons.bar_chart_rounded),
+                    tooltip: 'Monthly Analytics',
+                  ),
                   IconButton(
                     onPressed: () {
                       Navigator.of(context).push(
