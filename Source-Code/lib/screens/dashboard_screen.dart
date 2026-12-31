@@ -1,5 +1,6 @@
 import 'package:material_ui/material_ui.dart';
 
+import 'achievements_screen.dart';
 import 'create_habit_screen.dart';
 import 'monthly_analytics_screen.dart';
 import 'nudges_screen.dart';
@@ -216,6 +217,20 @@ class _DashboardScreenState extends State<DashboardScreen> {
               Row(
                 mainAxisSize: MainAxisSize.min,
                 children: [
+                  IconButton(
+                    onPressed: () {
+                      Navigator.of(context).push(
+                        MaterialPageRoute(
+                          builder: (_) => AchievementsScreen(
+                            currentStreak: _currentStreak,
+                            longestStreak: _longestStreak,
+                          ),
+                        ),
+                      );
+                    },
+                    icon: const Icon(Icons.emoji_events_outlined),
+                    tooltip: 'Achievements',
+                  ),
                   IconButton(
                     onPressed: () {
                       Navigator.of(context).push(
