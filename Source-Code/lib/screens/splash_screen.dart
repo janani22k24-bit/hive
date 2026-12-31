@@ -157,7 +157,7 @@ class _SplashScreenState extends State<SplashScreen> with TickerProviderStateMix
                       ),
                       const SizedBox(height: 8),
                       Text(
-                        'Smart Rainwater Harvesting',
+                        'Daily Habits & Accountability',
                         style: Theme.of(context).textTheme.bodyMedium?.copyWith(
                               letterSpacing: 1.2,
                               color: colorScheme.onSurfaceVariant,

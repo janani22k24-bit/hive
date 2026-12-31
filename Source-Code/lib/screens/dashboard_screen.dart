@@ -44,34 +44,34 @@ class DashboardScreen extends StatefulWidget {
 class _DashboardScreenState extends State<DashboardScreen> {
   final List<_HabitItem> _habits = [
     _HabitItem(
-      title: 'Check Rainwater Tank Level',
-      category: 'Water',
-      dailyGoal: 'Morning inspection',
+      title: 'Morning Hydration',
+      category: 'Wellness',
+      dailyGoal: '2 Liters',
       icon: Icons.water_drop_outlined,
       streakDays: 7,
       completed: true,
     ),
     _HabitItem(
-      title: 'Clean Gutter & Filter Mesh',
-      category: 'Maintenance',
-      dailyGoal: 'Keep inflow clear',
-      icon: Icons.filter_alt_outlined,
+      title: '30-Min Workout',
+      category: 'Fitness',
+      dailyGoal: '30 minutes',
+      icon: Icons.fitness_center_outlined,
       streakDays: 5,
       completed: true,
     ),
     _HabitItem(
-      title: 'Log Daily Water Usage',
-      category: 'Water',
-      dailyGoal: 'Record daily liters',
-      icon: Icons.edit_note_rounded,
+      title: 'Read 15 Pages',
+      category: 'Learning',
+      dailyGoal: '15 pages',
+      icon: Icons.menu_book_outlined,
       streakDays: 4,
       completed: false,
     ),
     _HabitItem(
-      title: 'Review Weather Forecast',
-      category: 'Planning',
-      dailyGoal: 'Check rainfall alert',
-      icon: Icons.cloud_outlined,
+      title: 'Evening Journaling',
+      category: 'Mindfulness',
+      dailyGoal: '5 minutes',
+      icon: Icons.edit_note_rounded,
       streakDays: 6,
       completed: false,
     ),
@@ -593,33 +593,6 @@ class _DashboardScreenState extends State<DashboardScreen> {
             );
           }),
           const SizedBox(height: 14),
-
-          // Rainwater Calculator Banner
-          Container(
-            padding: const EdgeInsets.all(20),
-            decoration: BoxDecoration(
-              gradient: LinearGradient(colors: [colors.primary, colors.tertiary]),
-              borderRadius: BorderRadius.circular(24),
-            ),
-            child: Column(
-              crossAxisAlignment: CrossAxisAlignment.start,
-              children: [
-                const Text('READY TO PLAN?', style: TextStyle(color: Colors.white70, fontWeight: FontWeight.w700)),
-                const SizedBox(height: 6),
-                const Text(
-                  'Estimate your rainwater potential',
-                  style: TextStyle(color: Colors.white, fontSize: 20, fontWeight: FontWeight.w800),
-                ),
-                const SizedBox(height: 14),
-                FilledButton.icon(
-                  onPressed: widget.onCalculate,
-                  style: FilledButton.styleFrom(backgroundColor: Colors.white, foregroundColor: colors.primary),
-                  icon: const Icon(Icons.calculate),
-                  label: const Text('Start calculation'),
-                ),
-              ],
-            ),
-          ),
         ],
       ),
     );
