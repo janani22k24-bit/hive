@@ -1,5 +1,6 @@
 import 'package:material_ui/material_ui.dart';
 
+import '../services/cloud_sync_service.dart';
 import 'achievements_screen.dart';
 import 'create_habit_screen.dart';
 import 'monthly_analytics_screen.dart';
@@ -111,6 +112,30 @@ class _DashboardScreenState extends State<DashboardScreen> {
       }
     }
     return indices;
+  }
+
+  Future<void> _triggerCloudSync() async {
+    final payload = _habits
+        .map(
+          (h) => {
+            'title': h.title,
+            'category': h.category,
+            'dailyGoal': h.dailyGoal,
+            'completed': h.completed,
+            'streakDays': h.streakDays,
+          },
+        )
+        .toList();
+    await CloudSyncService.instance.syncHabits(payload);
+    if (!mounted) return;
+    ScaffoldMessenger.of(context)
+      ..hideCurrentSnackBar()
+      ..showSnackBar(
+        const SnackBar(
+          duration: Duration(seconds: 2),
+          content: Text('Cloud data synchronized'),
+        ),
+      );
   }
 
   void _toggleHabitStatus(int index, bool completed) {
@@ -285,6 +310,27 @@ class _DashboardScreenState extends State<DashboardScreen> {
                       icon: const Icon(Icons.settings_outlined),
                       tooltip: 'Settings',
                     ),
+                  StreamBuilder<SyncStatus>(
+                    stream: CloudSyncService.instance.syncStatusStream,
+                    initialData: CloudSyncService.instance.currentStatus,
+                    builder: (context, snapshot) {
+                      final status = snapshot.data ?? SyncStatus.synced;
+                      final icon = status == SyncStatus.syncing
+                          ? Icons.sync_rounded
+                          : status == SyncStatus.offline
+                              ? Icons.cloud_off_outlined
+                              : Icons.cloud_done_outlined;
+                      return IconButton(
+                        onPressed: _triggerCloudSync,
+                        icon: Icon(icon, size: 20),
+                        tooltip: status == SyncStatus.syncing
+                            ? 'Syncing...'
+                            : status == SyncStatus.offline
+                                ? 'Offline'
+                                : 'Cloud Synced (tap to sync)',
+                      );
+                    },
+                  ),
                   Container(
                     padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 8),
                     decoration: BoxDecoration(
