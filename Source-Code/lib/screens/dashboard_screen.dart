@@ -1,5 +1,7 @@
 import 'package:material_ui/material_ui.dart';
 
+import 'create_habit_screen.dart';
+
 class _HabitItem {
   _HabitItem({
     required this.title,
@@ -60,6 +62,25 @@ class _DashboardScreenState extends State<DashboardScreen> {
   int get _completedCount => _habits.where((h) => h.completed).length;
   double get _progress => _habits.isEmpty ? 0 : _completedCount / _habits.length;
   int get _currentStreak => 7;
+
+  Future<void> _openCreateHabit() async {
+    final result = await Navigator.of(context).push<NewHabitData>(
+      MaterialPageRoute(builder: (_) => const CreateHabitScreen()),
+    );
+    if (result != null && mounted) {
+      setState(() {
+        _habits.insert(
+          0,
+          _HabitItem(
+            title: result.name,
+            subtitle: '${result.category} • Goal: ${result.dailyGoal}',
+            icon: result.icon,
+            streakDays: 0,
+          ),
+        );
+      });
+    }
+  }
 
   @override
   Widget build(BuildContext context) {
@@ -174,9 +195,19 @@ class _DashboardScreenState extends State<DashboardScreen> {
           const SizedBox(height: 20),
 
           // Daily Habits Section
-          Text(
-            'Daily Habits',
-            style: textTheme.titleLarge?.copyWith(fontWeight: FontWeight.w700),
+          Row(
+            mainAxisAlignment: MainAxisAlignment.spaceBetween,
+            children: [
+              Text(
+                'Daily Habits',
+                style: textTheme.titleLarge?.copyWith(fontWeight: FontWeight.w700),
+              ),
+              FilledButton.tonalIcon(
+                onPressed: _openCreateHabit,
+                icon: const Icon(Icons.add, size: 18),
+                label: const Text('New Habit'),
+              ),
+            ],
           ),
           const SizedBox(height: 10),
           ..._habits.map((habit) {
