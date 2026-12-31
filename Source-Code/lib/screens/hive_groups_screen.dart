@@ -271,6 +271,16 @@ class _HiveGroupsScreenState extends State<HiveGroupsScreen> {
       ),
     ];
 
+    members.sort((a, b) {
+      final byProgress = b.progress.compareTo(a.progress);
+      return byProgress != 0 ? byProgress : b.streakDays.compareTo(a.streakDays);
+    });
+
+    final sharedProgress = members.isEmpty
+        ? 0.0
+        : members.map((m) => m.progress).reduce((a, b) => a + b) / members.length;
+    final sharedPercent = (sharedProgress * 100).round();
+
     showModalBottomSheet<void>(
       context: context,
       isScrollControlled: true,
@@ -295,13 +305,68 @@ class _HiveGroupsScreenState extends State<HiveGroupsScreen> {
                   '${members.length} active members • Code: ${group.inviteCode}',
                   style: textTheme.bodySmall?.copyWith(color: colors.onSurfaceVariant),
                 ),
+                const SizedBox(height: 12),
+                Container(
+                  padding: const EdgeInsets.all(12),
+                  decoration: BoxDecoration(
+                    color: colors.surfaceContainerLow,
+                    borderRadius: BorderRadius.circular(12),
+                  ),
+                  child: Column(
+                    crossAxisAlignment: CrossAxisAlignment.start,
+                    children: [
+                      Row(
+                        mainAxisAlignment: MainAxisAlignment.spaceBetween,
+                        children: [
+                          Text(
+                            'Shared Hive Consistency',
+                            style: textTheme.labelLarge?.copyWith(fontWeight: FontWeight.w700),
+                          ),
+                          Text(
+                            '$sharedPercent%',
+                            style: textTheme.labelLarge?.copyWith(
+                              fontWeight: FontWeight.w800,
+                              color: colors.primary,
+                            ),
+                          ),
+                        ],
+                      ),
+                      const SizedBox(height: 6),
+                      ClipRRect(
+                        borderRadius: BorderRadius.circular(6),
+                        child: LinearProgressIndicator(
+                          value: sharedProgress,
+                          minHeight: 8,
+                          backgroundColor: colors.surfaceContainerHighest,
+                        ),
+                      ),
+                    ],
+                  ),
+                ),
                 const SizedBox(height: 16),
-                ...members.map((member) {
+                ...List.generate(members.length, (index) {
+                  final member = members[index];
                   final percent = (member.progress * 100).round();
+                  final rank = index + 1;
+                  final tier = percent >= 85
+                      ? 'Top Consistent'
+                      : percent >= 70
+                          ? 'Steady'
+                          : 'Building';
                   return Padding(
                     padding: const EdgeInsets.only(bottom: 12),
                     child: Row(
                       children: [
+                        SizedBox(
+                          width: 24,
+                          child: Text(
+                            '#$rank',
+                            style: textTheme.labelLarge?.copyWith(
+                              fontWeight: FontWeight.w800,
+                              color: rank == 1 ? colors.primary : colors.onSurfaceVariant,
+                            ),
+                          ),
+                        ),
                         CircleAvatar(
                           radius: 22,
                           backgroundColor: member.avatarColor,
@@ -322,11 +387,11 @@ class _HiveGroupsScreenState extends State<HiveGroupsScreen> {
                                 mainAxisAlignment: MainAxisAlignment.spaceBetween,
                                 children: [
                                   Text(
-                                    member.name,
+                                    '${member.name} • $tier',
                                     style: textTheme.titleSmall?.copyWith(fontWeight: FontWeight.w700),
                                   ),
                                   Text(
-                                    '$percent% • ${member.streakDays}d streak',
+                                    '$percent% • ${member.streakDays}d',
                                     style: textTheme.labelSmall?.copyWith(
                                       color: colors.primary,
                                       fontWeight: FontWeight.w700,
