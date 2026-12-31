@@ -4,6 +4,7 @@ import 'screens/calculator_screen.dart';
 import 'screens/dashboard_screen.dart';
 import 'screens/guide_screen.dart';
 import 'screens/history_screen.dart';
+import 'screens/registration_screen.dart';
 import 'screens/splash_screen.dart';
 import 'theme/app_theme.dart';
 
@@ -18,6 +19,7 @@ class _RainWaterAppState extends State<RainWaterApp> {
   final ThemeMode _themeMode = ThemeMode.system;
   int _selectedIndex = 0;
   bool _showSplash = true;
+  bool _isRegistered = false;
 
   @override
   Widget build(BuildContext context) {
@@ -55,10 +57,15 @@ class _RainWaterAppState extends State<RainWaterApp> {
                 key: const ValueKey('splash'),
                 onComplete: () => setState(() => _showSplash = false),
               )
-            : KeyedSubtree(
-                key: const ValueKey('main'),
-                child: mainShell,
-              ),
+            : !_isRegistered
+                ? RegistrationScreen(
+                    key: const ValueKey('register'),
+                    onRegistered: () => setState(() => _isRegistered = true),
+                  )
+                : KeyedSubtree(
+                    key: const ValueKey('main'),
+                    child: mainShell,
+                  ),
       ),
     );
   }
