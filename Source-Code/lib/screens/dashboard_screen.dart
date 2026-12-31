@@ -68,6 +68,36 @@ class _DashboardScreenState extends State<DashboardScreen> {
   int get _completedCount => _habits.where((h) => h.completed).length;
   double get _progress => _habits.isEmpty ? 0 : _completedCount / _habits.length;
   int get _currentStreak => 7;
+  String _filter = 'All';
+
+  List<int> get _filteredIndices {
+    final indices = <int>[];
+    for (var i = 0; i < _habits.length; i++) {
+      if (_filter == 'All' ||
+          (_filter == 'Completed' && _habits[i].completed) ||
+          (_filter == 'Pending' && !_habits[i].completed)) {
+        indices.add(i);
+      }
+    }
+    return indices;
+  }
+
+  void _toggleHabitStatus(int index, bool completed) {
+    setState(() => _habits[index].completed = completed);
+    final habit = _habits[index];
+    ScaffoldMessenger.of(context)
+      ..hideCurrentSnackBar()
+      ..showSnackBar(
+        SnackBar(
+          duration: const Duration(seconds: 2),
+          content: Text(
+            completed
+                ? '"${habit.title}" marked as Completed'
+                : '"${habit.title}" marked as Pending',
+          ),
+        ),
+      );
+  }
 
   Future<void> _openCreateHabit() async {
     final result = await Navigator.of(context).push<NewHabitData>(
@@ -245,7 +275,7 @@ class _DashboardScreenState extends State<DashboardScreen> {
             mainAxisAlignment: MainAxisAlignment.spaceBetween,
             children: [
               Text(
-                'Daily Habits',
+                'Daily Check-In',
                 style: textTheme.titleLarge?.copyWith(fontWeight: FontWeight.w700),
               ),
               FilledButton.tonalIcon(
@@ -256,15 +286,26 @@ class _DashboardScreenState extends State<DashboardScreen> {
             ],
           ),
           const SizedBox(height: 10),
-          ...List.generate(_habits.length, (index) {
+          SegmentedButton<String>(
+            segments: const [
+              ButtonSegment(value: 'All', label: Text('All')),
+              ButtonSegment(value: 'Pending', label: Text('Pending')),
+              ButtonSegment(value: 'Completed', label: Text('Completed')),
+            ],
+            selected: {_filter},
+            onSelectionChanged: (selection) => setState(() => _filter = selection.first),
+          ),
+          const SizedBox(height: 12),
+          ..._filteredIndices.map((index) {
             final habit = _habits[index];
             return Padding(
               padding: const EdgeInsets.only(bottom: 10),
               child: Card(
                 child: ListTile(
+                  onTap: () => _toggleHabitStatus(index, !habit.completed),
                   leading: Checkbox(
                     value: habit.completed,
-                    onChanged: (val) => setState(() => habit.completed = val ?? false),
+                    onChanged: (val) => _toggleHabitStatus(index, val ?? false),
                   ),
                   title: Text(
                     habit.title,
@@ -274,7 +315,34 @@ class _DashboardScreenState extends State<DashboardScreen> {
                       color: habit.completed ? colors.onSurfaceVariant : colors.onSurface,
                     ),
                   ),
-                  subtitle: Text('${habit.category} • ${habit.dailyGoal} • ${habit.streakDays}d streak'),
+                  subtitle: Padding(
+                    padding: const EdgeInsets.only(top: 4),
+                    child: Row(
+                      children: [
+                        Container(
+                          padding: const EdgeInsets.symmetric(horizontal: 8, vertical: 2),
+                          decoration: BoxDecoration(
+                            color: habit.completed ? colors.primaryContainer : colors.secondaryContainer,
+                            borderRadius: BorderRadius.circular(12),
+                          ),
+                          child: Text(
+                            habit.completed ? 'Completed' : 'Pending',
+                            style: textTheme.labelSmall?.copyWith(
+                              fontWeight: FontWeight.w700,
+                              color: habit.completed ? colors.onPrimaryContainer : colors.onSecondaryContainer,
+                            ),
+                          ),
+                        ),
+                        const SizedBox(width: 8),
+                        Expanded(
+                          child: Text(
+                            '${habit.category} • ${habit.dailyGoal}',
+                            overflow: TextOverflow.ellipsis,
+                          ),
+                        ),
+                      ],
+                    ),
+                  ),
                   trailing: PopupMenuButton<String>(
                     onSelected: (value) {
                       if (value == 'edit') {
