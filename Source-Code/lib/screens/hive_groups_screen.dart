@@ -2,6 +2,22 @@ import 'dart:math' as math;
 import 'package:flutter/services.dart';
 import 'package:material_ui/material_ui.dart';
 
+class _HiveMember {
+  const _HiveMember({
+    required this.name,
+    required this.initials,
+    required this.avatarColor,
+    required this.progress,
+    required this.streakDays,
+  });
+
+  final String name;
+  final String initials;
+  final Color avatarColor;
+  final double progress;
+  final int streakDays;
+}
+
 class _HiveGroup {
   _HiveGroup({
     required this.name,
@@ -223,6 +239,125 @@ class _HiveGroupsScreenState extends State<HiveGroupsScreen> {
       );
   }
 
+  void _showMembersSheet(_HiveGroup group) {
+    final members = <_HiveMember>[
+      const _HiveMember(
+        name: 'You (Host)',
+        initials: 'YO',
+        avatarColor: Color(0xFF177B86),
+        progress: 0.90,
+        streakDays: 7,
+      ),
+      const _HiveMember(
+        name: 'Aarav Patel',
+        initials: 'AP',
+        avatarColor: Color(0xFF2E7D32),
+        progress: 0.82,
+        streakDays: 6,
+      ),
+      const _HiveMember(
+        name: 'Maya Lin',
+        initials: 'ML',
+        avatarColor: Color(0xFF6A1B9A),
+        progress: 0.75,
+        streakDays: 5,
+      ),
+      const _HiveMember(
+        name: 'Liam Carter',
+        initials: 'LC',
+        avatarColor: Color(0xFFD84315),
+        progress: 0.60,
+        streakDays: 3,
+      ),
+    ];
+
+    showModalBottomSheet<void>(
+      context: context,
+      isScrollControlled: true,
+      showDragHandle: true,
+      builder: (sheetContext) {
+        final colors = Theme.of(sheetContext).colorScheme;
+        final textTheme = Theme.of(sheetContext).textTheme;
+
+        return SafeArea(
+          child: Padding(
+            padding: const EdgeInsets.fromLTRB(20, 4, 20, 24),
+            child: Column(
+              mainAxisSize: MainAxisSize.min,
+              crossAxisAlignment: CrossAxisAlignment.start,
+              children: [
+                Text(
+                  '${group.name} Members',
+                  style: textTheme.titleLarge?.copyWith(fontWeight: FontWeight.w800),
+                ),
+                const SizedBox(height: 4),
+                Text(
+                  '${members.length} active members • Code: ${group.inviteCode}',
+                  style: textTheme.bodySmall?.copyWith(color: colors.onSurfaceVariant),
+                ),
+                const SizedBox(height: 16),
+                ...members.map((member) {
+                  final percent = (member.progress * 100).round();
+                  return Padding(
+                    padding: const EdgeInsets.only(bottom: 12),
+                    child: Row(
+                      children: [
+                        CircleAvatar(
+                          radius: 22,
+                          backgroundColor: member.avatarColor,
+                          child: Text(
+                            member.initials,
+                            style: const TextStyle(
+                              color: Colors.white,
+                              fontWeight: FontWeight.w700,
+                            ),
+                          ),
+                        ),
+                        const SizedBox(width: 12),
+                        Expanded(
+                          child: Column(
+                            crossAxisAlignment: CrossAxisAlignment.start,
+                            children: [
+                              Row(
+                                mainAxisAlignment: MainAxisAlignment.spaceBetween,
+                                children: [
+                                  Text(
+                                    member.name,
+                                    style: textTheme.titleSmall?.copyWith(fontWeight: FontWeight.w700),
+                                  ),
+                                  Text(
+                                    '$percent% • ${member.streakDays}d streak',
+                                    style: textTheme.labelSmall?.copyWith(
+                                      color: colors.primary,
+                                      fontWeight: FontWeight.w700,
+                                    ),
+                                  ),
+                                ],
+                              ),
+                              const SizedBox(height: 6),
+                              ClipRRect(
+                                borderRadius: BorderRadius.circular(6),
+                                child: LinearProgressIndicator(
+                                  value: member.progress,
+                                  minHeight: 7,
+                                  backgroundColor: colors.surfaceContainerHighest,
+                                ),
+                              ),
+                            ],
+                          ),
+                        ),
+                      ],
+                    ),
+                  );
+                }),
+              ],
+            ),
+          ),
+        );
+      },
+    );
+  }
+
   @override
   Widget build(BuildContext context) {
     final colors = Theme.of(context).colorScheme;
@@ -269,8 +404,11 @@ class _HiveGroupsScreenState extends State<HiveGroupsScreen> {
             return Padding(
               padding: const EdgeInsets.only(bottom: 12),
               child: Card(
-                child: Padding(
-                  padding: const EdgeInsets.all(16),
+                child: InkWell(
+                  borderRadius: BorderRadius.circular(20),
+                  onTap: () => _showMembersSheet(group),
+                  child: Padding(
+                    padding: const EdgeInsets.all(16),
                   child: Column(
                     crossAxisAlignment: CrossAxisAlignment.start,
                     children: [
@@ -337,11 +475,21 @@ class _HiveGroupsScreenState extends State<HiveGroupsScreen> {
                           ],
                         ),
                       ),
+                      const SizedBox(height: 8),
+                      Align(
+                        alignment: Alignment.centerRight,
+                        child: TextButton.icon(
+                          onPressed: () => _showMembersSheet(group),
+                          icon: const Icon(Icons.people_outline, size: 16),
+                          label: const Text('View Members'),
+                        ),
+                      ),
                     ],
                   ),
                 ),
               ),
-            );
+            ),
+          );
           }),
         ],
       ),
