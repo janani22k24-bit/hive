@@ -15,7 +15,16 @@ class NewHabitData {
 }
 
 class CreateHabitScreen extends StatefulWidget {
-  const CreateHabitScreen({super.key});
+  const CreateHabitScreen({
+    super.key,
+    this.initialName,
+    this.initialCategory,
+    this.initialGoal,
+  });
+
+  final String? initialName;
+  final String? initialCategory;
+  final String? initialGoal;
 
   @override
   State<CreateHabitScreen> createState() => _CreateHabitScreenState();
@@ -34,7 +43,19 @@ class _CreateHabitScreenState extends State<CreateHabitScreen> {
     'Wellness': Icons.self_improvement_outlined,
   };
 
-  String _selectedCategory = 'Water';
+  late String _selectedCategory;
+
+  bool get _isEditing => widget.initialName != null;
+
+  @override
+  void initState() {
+    super.initState();
+    _nameController.text = widget.initialName ?? '';
+    _goalController.text = widget.initialGoal ?? '';
+    _selectedCategory = _categories.containsKey(widget.initialCategory)
+        ? widget.initialCategory!
+        : 'Water';
+  }
 
   @override
   void dispose() {
@@ -63,7 +84,7 @@ class _CreateHabitScreenState extends State<CreateHabitScreen> {
 
     return Scaffold(
       appBar: AppBar(
-        title: const Text('Create Habit'),
+        title: Text(_isEditing ? 'Edit Habit' : 'Create Habit'),
       ),
       body: SafeArea(
         child: SingleChildScrollView(
@@ -149,8 +170,8 @@ class _CreateHabitScreenState extends State<CreateHabitScreen> {
                           style: FilledButton.styleFrom(
                             padding: const EdgeInsets.symmetric(vertical: 16),
                           ),
-                          icon: const Icon(Icons.add_task_rounded),
-                          label: const Text('Save Habit'),
+                          icon: Icon(_isEditing ? Icons.save_outlined : Icons.add_task_rounded),
+                          label: Text(_isEditing ? 'Update Habit' : 'Save Habit'),
                         ),
                       ],
                     ),

@@ -5,15 +5,17 @@ import 'create_habit_screen.dart';
 class _HabitItem {
   _HabitItem({
     required this.title,
-    required this.subtitle,
+    required this.category,
+    required this.dailyGoal,
     required this.icon,
     required this.streakDays,
     this.completed = false,
   });
 
-  final String title;
-  final String subtitle;
-  final IconData icon;
+  String title;
+  String category;
+  String dailyGoal;
+  IconData icon;
   final int streakDays;
   bool completed;
 }
@@ -31,28 +33,32 @@ class _DashboardScreenState extends State<DashboardScreen> {
   final List<_HabitItem> _habits = [
     _HabitItem(
       title: 'Check Rainwater Tank Level',
-      subtitle: 'Morning storage inspection',
+      category: 'Water',
+      dailyGoal: 'Morning inspection',
       icon: Icons.water_drop_outlined,
       streakDays: 7,
       completed: true,
     ),
     _HabitItem(
       title: 'Clean Gutter & Filter Mesh',
-      subtitle: 'Keep inflow debris-free',
+      category: 'Maintenance',
+      dailyGoal: 'Keep inflow clear',
       icon: Icons.filter_alt_outlined,
       streakDays: 5,
       completed: true,
     ),
     _HabitItem(
       title: 'Log Daily Water Usage',
-      subtitle: 'Track garden & household use',
+      category: 'Water',
+      dailyGoal: 'Record daily liters',
       icon: Icons.edit_note_rounded,
       streakDays: 4,
       completed: false,
     ),
     _HabitItem(
       title: 'Review Weather Forecast',
-      subtitle: 'Plan catchment capacity',
+      category: 'Planning',
+      dailyGoal: 'Check rainfall alert',
       icon: Icons.cloud_outlined,
       streakDays: 6,
       completed: false,
@@ -73,13 +79,53 @@ class _DashboardScreenState extends State<DashboardScreen> {
           0,
           _HabitItem(
             title: result.name,
-            subtitle: '${result.category} • Goal: ${result.dailyGoal}',
+            category: result.category,
+            dailyGoal: result.dailyGoal,
             icon: result.icon,
             streakDays: 0,
           ),
         );
       });
     }
+  }
+
+  Future<void> _editHabit(int index) async {
+    final habit = _habits[index];
+    final result = await Navigator.of(context).push<NewHabitData>(
+      MaterialPageRoute(
+        builder: (_) => CreateHabitScreen(
+          initialName: habit.title,
+          initialCategory: habit.category,
+          initialGoal: habit.dailyGoal,
+        ),
+      ),
+    );
+    if (result != null && mounted) {
+      setState(() {
+        habit.title = result.name;
+        habit.category = result.category;
+        habit.dailyGoal = result.dailyGoal;
+        habit.icon = result.icon;
+      });
+    }
+  }
+
+  void _deleteHabit(int index) {
+    final removed = _habits[index];
+    setState(() => _habits.removeAt(index));
+    ScaffoldMessenger.of(context).showSnackBar(
+      SnackBar(
+        content: Text('Deleted "${removed.title}"'),
+        action: SnackBarAction(
+          label: 'Undo',
+          onPressed: () {
+            if (mounted) {
+              setState(() => _habits.insert(index.clamp(0, _habits.length), removed));
+            }
+          },
+        ),
+      ),
+    );
   }
 
   @override
@@ -210,23 +256,15 @@ class _DashboardScreenState extends State<DashboardScreen> {
             ],
           ),
           const SizedBox(height: 10),
-          ..._habits.map((habit) {
+          ...List.generate(_habits.length, (index) {
+            final habit = _habits[index];
             return Padding(
               padding: const EdgeInsets.only(bottom: 10),
               child: Card(
-                child: CheckboxListTile(
-                  value: habit.completed,
-                  onChanged: (val) => setState(() => habit.completed = val ?? false),
-                  secondary: Container(
-                    padding: const EdgeInsets.all(10),
-                    decoration: BoxDecoration(
-                      color: habit.completed ? colors.primaryContainer : colors.surfaceContainerHighest,
-                      borderRadius: BorderRadius.circular(12),
-                    ),
-                    child: Icon(
-                      habit.icon,
-                      color: habit.completed ? colors.onPrimaryContainer : colors.onSurfaceVariant,
-                    ),
+                child: ListTile(
+                  leading: Checkbox(
+                    value: habit.completed,
+                    onChanged: (val) => setState(() => habit.completed = val ?? false),
                   ),
                   title: Text(
                     habit.title,
@@ -236,8 +274,38 @@ class _DashboardScreenState extends State<DashboardScreen> {
                       color: habit.completed ? colors.onSurfaceVariant : colors.onSurface,
                     ),
                   ),
-                  subtitle: Text('${habit.subtitle} • ${habit.streakDays}d streak'),
-                  controlAffinity: ListTileControlAffinity.trailing,
+                  subtitle: Text('${habit.category} • ${habit.dailyGoal} • ${habit.streakDays}d streak'),
+                  trailing: PopupMenuButton<String>(
+                    onSelected: (value) {
+                      if (value == 'edit') {
+                        _editHabit(index);
+                      } else if (value == 'delete') {
+                        _deleteHabit(index);
+                      }
+                    },
+                    itemBuilder: (_) => const [
+                      PopupMenuItem(
+                        value: 'edit',
+                        child: Row(
+                          children: [
+                            Icon(Icons.edit_outlined, size: 18),
+                            SizedBox(width: 8),
+                            Text('Edit'),
+                          ],
+                        ),
+                      ),
+                      PopupMenuItem(
+                        value: 'delete',
+                        child: Row(
+                          children: [
+                            Icon(Icons.delete_outline, size: 18),
+                            SizedBox(width: 8),
+                            Text('Delete'),
+                          ],
+                        ),
+                      ),
+                    ],
+                  ),
                 ),
               ),
             );
