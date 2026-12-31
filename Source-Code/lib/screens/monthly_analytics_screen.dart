@@ -9,6 +9,8 @@ class MonthlyAnalyticsScreen extends StatefulWidget {
 
 class _MonthlyAnalyticsScreenState extends State<MonthlyAnalyticsScreen> {
   late DateTime _selectedMonth;
+  String _chartPeriod = 'Weekly';
+  int _selectedBarIndex = 2;
 
   static const _monthNames = [
     'January', 'February', 'March', 'April', 'May', 'June',
@@ -33,7 +35,21 @@ class _MonthlyAnalyticsScreenState extends State<MonthlyAnalyticsScreen> {
     final colors = Theme.of(context).colorScheme;
     final textTheme = Theme.of(context).textTheme;
 
-    final weeklyRates = [0.78, 0.85, 0.91, 0.88];
+    final weeklyData = [
+      (label: 'Wk 1', rate: 0.78, detail: '24 / 31 habits completed'),
+      (label: 'Wk 2', rate: 0.85, detail: '26 / 31 habits completed'),
+      (label: 'Wk 3', rate: 0.91, detail: '28 / 31 habits completed'),
+      (label: 'Wk 4', rate: 0.88, detail: '27 / 31 habits completed'),
+    ];
+    final monthlyData = [
+      (label: 'Sep', rate: 0.72, detail: '89 / 120 habits completed'),
+      (label: 'Oct', rate: 0.79, detail: '98 / 124 habits completed'),
+      (label: 'Nov', rate: 0.83, detail: '100 / 120 habits completed'),
+      (label: 'Dec', rate: 0.85, detail: '105 / 124 habits completed'),
+    ];
+    final activeData = _chartPeriod == 'Weekly' ? weeklyData : monthlyData;
+    final safeIndex = _selectedBarIndex.clamp(0, activeData.length - 1);
+    final selectedPoint = activeData[safeIndex];
     final habitReports = [
       (name: 'Check Rainwater Tank Level', completed: 27, total: 31, rate: 0.87),
       (name: 'Clean Gutter & Filter Mesh', completed: 24, total: 31, rate: 0.77),
@@ -140,57 +156,101 @@ class _MonthlyAnalyticsScreenState extends State<MonthlyAnalyticsScreen> {
             ),
             const SizedBox(height: 16),
 
-            // Weekly Completion Chart
+            // Interactive Weekly / Monthly Progress Graph
             Card(
               child: Padding(
                 padding: const EdgeInsets.all(16),
                 child: Column(
                   crossAxisAlignment: CrossAxisAlignment.start,
                   children: [
-                    Text(
-                      'Weekly Completion',
-                      style: textTheme.titleMedium?.copyWith(fontWeight: FontWeight.w700),
+                    Row(
+                      mainAxisAlignment: MainAxisAlignment.spaceBetween,
+                      children: [
+                        Text(
+                          'Progress Graph',
+                          style: textTheme.titleMedium?.copyWith(fontWeight: FontWeight.w700),
+                        ),
+                        SegmentedButton<String>(
+                          segments: const [
+                            ButtonSegment(value: 'Weekly', label: Text('Weekly')),
+                            ButtonSegment(value: 'Monthly', label: Text('Monthly')),
+                          ],
+                          selected: {_chartPeriod},
+                          onSelectionChanged: (selection) {
+                            setState(() {
+                              _chartPeriod = selection.first;
+                              _selectedBarIndex = 0;
+                            });
+                          },
+                        ),
+                      ],
                     ),
                     const SizedBox(height: 16),
                     SizedBox(
-                      height: 130,
+                      height: 140,
                       child: Row(
                         crossAxisAlignment: CrossAxisAlignment.end,
-                        children: List.generate(weeklyRates.length, (i) {
-                          final rate = weeklyRates[i];
+                        children: List.generate(activeData.length, (i) {
+                          final item = activeData[i];
+                          final isSelected = i == safeIndex;
                           return Expanded(
-                            child: Padding(
-                              padding: const EdgeInsets.symmetric(horizontal: 8),
-                              child: Column(
-                                mainAxisAlignment: MainAxisAlignment.end,
-                                children: [
-                                  Text(
-                                    '${(rate * 100).round()}%',
-                                    style: textTheme.labelSmall?.copyWith(fontWeight: FontWeight.w700),
-                                  ),
-                                  const SizedBox(height: 6),
-                                  Expanded(
-                                    child: Align(
-                                      alignment: Alignment.bottomCenter,
-                                      child: FractionallySizedBox(
-                                        heightFactor: rate,
-                                        widthFactor: 0.7,
-                                        child: Container(
-                                          decoration: BoxDecoration(
-                                            color: colors.primary,
-                                            borderRadius: BorderRadius.circular(8),
+                            child: GestureDetector(
+                              onTap: () => setState(() => _selectedBarIndex = i),
+                              child: Padding(
+                                padding: const EdgeInsets.symmetric(horizontal: 8),
+                                child: Column(
+                                  mainAxisAlignment: MainAxisAlignment.end,
+                                  children: [
+                                    Text(
+                                      '${(item.rate * 100).round()}%',
+                                      style: textTheme.labelSmall?.copyWith(
+                                        fontWeight: isSelected ? FontWeight.w800 : FontWeight.w600,
+                                        color: isSelected ? colors.primary : colors.onSurfaceVariant,
+                                      ),
+                                    ),
+                                    const SizedBox(height: 6),
+                                    Expanded(
+                                      child: Align(
+                                        alignment: Alignment.bottomCenter,
+                                        child: AnimatedFractionallySizedBox(
+                                          duration: const Duration(milliseconds: 250),
+                                          heightFactor: item.rate,
+                                          widthFactor: 0.72,
+                                          child: Container(
+                                            decoration: BoxDecoration(
+                                              color: isSelected ? colors.primary : colors.primaryContainer,
+                                              borderRadius: BorderRadius.circular(8),
+                                            ),
                                           ),
                                         ),
                                       ),
                                     ),
-                                  ),
-                                  const SizedBox(height: 6),
-                                  Text('Wk ${i + 1}', style: textTheme.labelSmall),
-                                ],
+                                    const SizedBox(height: 6),
+                                    Text(
+                                      item.label,
+                                      style: textTheme.labelSmall?.copyWith(
+                                        fontWeight: isSelected ? FontWeight.w800 : FontWeight.w500,
+                                      ),
+                                    ),
+                                  ],
+                                ),
                               ),
                             ),
                           );
                         }),
+                      ),
+                    ),
+                    const SizedBox(height: 12),
+                    Container(
+                      width: double.infinity,
+                      padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 10),
+                      decoration: BoxDecoration(
+                        color: colors.surfaceContainerLow,
+                        borderRadius: BorderRadius.circular(10),
+                      ),
+                      child: Text(
+                        '${selectedPoint.label}: ${(selectedPoint.rate * 100).round()}% • ${selectedPoint.detail}',
+                        style: textTheme.labelMedium?.copyWith(fontWeight: FontWeight.w600),
                       ),
                     ),
                   ],
