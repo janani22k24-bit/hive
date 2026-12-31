@@ -4,6 +4,7 @@ import 'achievements_screen.dart';
 import 'create_habit_screen.dart';
 import 'monthly_analytics_screen.dart';
 import 'nudges_screen.dart';
+import 'profile_screen.dart';
 
 class _HabitItem {
   _HabitItem({
@@ -217,6 +218,22 @@ class _DashboardScreenState extends State<DashboardScreen> {
               Row(
                 mainAxisSize: MainAxisSize.min,
                 children: [
+                  IconButton(
+                    onPressed: () {
+                      Navigator.of(context).push(
+                        MaterialPageRoute(
+                          builder: (_) => ProfileScreen(
+                            totalHabits: _habits.length,
+                            completedToday: _completedCount,
+                            currentStreak: _currentStreak,
+                            longestStreak: _longestStreak,
+                          ),
+                        ),
+                      );
+                    },
+                    icon: const Icon(Icons.person_outline),
+                    tooltip: 'Profile',
+                  ),
                   IconButton(
                     onPressed: () {
                       Navigator.of(context).push(
