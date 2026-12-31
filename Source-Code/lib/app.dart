@@ -8,6 +8,7 @@ import 'screens/history_screen.dart';
 import 'screens/hive_groups_screen.dart';
 import 'screens/login_screen.dart';
 import 'screens/registration_screen.dart';
+import 'screens/settings_screen.dart';
 import 'screens/splash_screen.dart';
 import 'theme/app_theme.dart';
 
@@ -19,7 +20,7 @@ class RainWaterApp extends StatefulWidget {
 }
 
 class _RainWaterAppState extends State<RainWaterApp> {
-  final ThemeMode _themeMode = ThemeMode.system;
+  ThemeMode _themeMode = ThemeMode.system;
   int _selectedIndex = 0;
   bool _showSplash = true;
   bool _isAuthenticated = false;
@@ -28,7 +29,21 @@ class _RainWaterAppState extends State<RainWaterApp> {
   @override
   Widget build(BuildContext context) {
     final destinations = <Widget>[
-      DashboardScreen(onCalculate: () => setState(() => _selectedIndex = 1)),
+      Builder(
+        builder: (navContext) => DashboardScreen(
+          onCalculate: () => setState(() => _selectedIndex = 1),
+          onOpenSettings: () {
+            Navigator.of(navContext).push(
+              MaterialPageRoute(
+                builder: (_) => SettingsScreen(
+                  themeMode: _themeMode,
+                  onThemeModeChanged: (mode) => setState(() => _themeMode = mode),
+                ),
+              ),
+            );
+          },
+        ),
+      ),
       const CalculatorScreen(),
       const HabitCalendarScreen(),
       const HiveGroupsScreen(),

@@ -27,9 +27,14 @@ class _HabitItem {
 }
 
 class DashboardScreen extends StatefulWidget {
-  const DashboardScreen({super.key, required this.onCalculate});
+  const DashboardScreen({
+    super.key,
+    required this.onCalculate,
+    this.onOpenSettings,
+  });
 
   final VoidCallback onCalculate;
+  final VoidCallback? onOpenSettings;
 
   @override
   State<DashboardScreen> createState() => _DashboardScreenState();
@@ -266,6 +271,12 @@ class _DashboardScreenState extends State<DashboardScreen> {
                     icon: const Icon(Icons.notifications_outlined),
                     tooltip: 'Gentle Nudges',
                   ),
+                  if (widget.onOpenSettings != null)
+                    IconButton(
+                      onPressed: widget.onOpenSettings,
+                      icon: const Icon(Icons.settings_outlined),
+                      tooltip: 'Settings',
+                    ),
                   Container(
                     padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 8),
                     decoration: BoxDecoration(
