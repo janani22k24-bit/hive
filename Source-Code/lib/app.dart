@@ -5,6 +5,7 @@ import 'screens/dashboard_screen.dart';
 import 'screens/guide_screen.dart';
 import 'screens/habit_calendar_screen.dart';
 import 'screens/history_screen.dart';
+import 'screens/hive_groups_screen.dart';
 import 'screens/login_screen.dart';
 import 'screens/registration_screen.dart';
 import 'screens/splash_screen.dart';
@@ -30,6 +31,7 @@ class _RainWaterAppState extends State<RainWaterApp> {
       DashboardScreen(onCalculate: () => setState(() => _selectedIndex = 1)),
       const CalculatorScreen(),
       const HabitCalendarScreen(),
+      const HiveGroupsScreen(),
       const HistoryScreen(),
       const GuideScreen(),
     ];
@@ -43,6 +45,7 @@ class _RainWaterAppState extends State<RainWaterApp> {
           NavigationDestination(icon: Icon(Icons.home_outlined), selectedIcon: Icon(Icons.home), label: 'Home'),
           NavigationDestination(icon: Icon(Icons.calculate_outlined), selectedIcon: Icon(Icons.calculate), label: 'Calculate'),
           NavigationDestination(icon: Icon(Icons.calendar_month_outlined), selectedIcon: Icon(Icons.calendar_month), label: 'Calendar'),
+          NavigationDestination(icon: Icon(Icons.hive_outlined), selectedIcon: Icon(Icons.hive), label: 'Hives'),
           NavigationDestination(icon: Icon(Icons.history_outlined), selectedIcon: Icon(Icons.history), label: 'History'),
           NavigationDestination(icon: Icon(Icons.menu_book_outlined), selectedIcon: Icon(Icons.menu_book), label: 'Guide'),
         ],

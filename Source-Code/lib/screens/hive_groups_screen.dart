@@ -1,0 +1,266 @@
+import 'dart:math' as math;
+import 'package:flutter/services.dart';
+import 'package:material_ui/material_ui.dart';
+
+class _HiveGroup {
+  _HiveGroup({
+    required this.name,
+    required this.description,
+    required this.inviteCode,
+    required this.memberCount,
+  });
+
+  final String name;
+  final String description;
+  final String inviteCode;
+  final int memberCount;
+}
+
+class HiveGroupsScreen extends StatefulWidget {
+  const HiveGroupsScreen({super.key});
+
+  @override
+  State<HiveGroupsScreen> createState() => _HiveGroupsScreenState();
+}
+
+class _HiveGroupsScreenState extends State<HiveGroupsScreen> {
+  final _random = math.Random();
+  final List<_HiveGroup> _groups = [
+    _HiveGroup(
+      name: 'Morning Water Savers',
+      description: 'Daily tank checks & conservation habits',
+      inviteCode: 'HIVE-4829',
+      memberCount: 6,
+    ),
+    _HiveGroup(
+      name: 'Eco Roof Collective',
+      description: 'Weekly gutter maintenance & rainfall tracking',
+      inviteCode: 'HIVE-7315',
+      memberCount: 4,
+    ),
+  ];
+
+  String _generateInviteCode() {
+    const chars = 'ABCDEFGHJKLMNPQRSTUVWXYZ23456789';
+    final suffix = List.generate(5, (_) => chars[_random.nextInt(chars.length)]).join();
+    return 'HIVE-$suffix';
+  }
+
+  Future<void> _showCreateGroupDialog() async {
+    final formKey = GlobalKey<FormState>();
+    final nameController = TextEditingController();
+    final descController = TextEditingController();
+
+    final created = await showDialog<bool>(
+      context: context,
+      builder: (dialogContext) {
+        return AlertDialog(
+          title: const Text('Create Accountability Hive'),
+          content: Form(
+            key: formKey,
+            child: Column(
+              mainAxisSize: MainAxisSize.min,
+              children: [
+                TextFormField(
+                  controller: nameController,
+                  textCapitalization: TextCapitalization.words,
+                  decoration: const InputDecoration(
+                    labelText: 'Hive Name',
+                    hintText: 'e.g., Weekend Gardeners',
+                    border: OutlineInputBorder(),
+                  ),
+                  validator: (value) {
+                    if (value == null || value.trim().isEmpty) {
+                      return 'Please enter a Hive name';
+                    }
+                    return null;
+                  },
+                ),
+                const SizedBox(height: 12),
+                TextFormField(
+                  controller: descController,
+                  textCapitalization: TextCapitalization.sentences,
+                  decoration: const InputDecoration(
+                    labelText: 'Goal / Description',
+                    hintText: 'e.g., Daily rainwater check-in',
+                    border: OutlineInputBorder(),
+                  ),
+                  validator: (value) {
+                    if (value == null || value.trim().isEmpty) {
+                      return 'Please enter a description';
+                    }
+                    return null;
+                  },
+                ),
+              ],
+            ),
+          ),
+          actions: [
+            TextButton(
+              onPressed: () => Navigator.of(dialogContext).pop(false),
+              child: const Text('Cancel'),
+            ),
+            FilledButton(
+              onPressed: () {
+                if (formKey.currentState?.validate() ?? false) {
+                  Navigator.of(dialogContext).pop(true);
+                }
+              },
+              child: const Text('Create'),
+            ),
+          ],
+        );
+      },
+    );
+
+    if (created == true && mounted) {
+      final code = _generateInviteCode();
+      setState(() {
+        _groups.insert(
+          0,
+          _HiveGroup(
+            name: nameController.text.trim(),
+            description: descController.text.trim(),
+            inviteCode: code,
+            memberCount: 1,
+          ),
+        );
+      });
+      ScaffoldMessenger.of(context).showSnackBar(
+        SnackBar(content: Text('Hive created! Invite code: $code')),
+      );
+    }
+
+    nameController.dispose();
+    descController.dispose();
+  }
+
+  Future<void> _copyCode(String code) async {
+    await Clipboard.setData(ClipboardData(text: code));
+    if (!mounted) return;
+    ScaffoldMessenger.of(context)
+      ..hideCurrentSnackBar()
+      ..showSnackBar(
+        SnackBar(content: Text('Copied invite code $code')),
+      );
+  }
+
+  @override
+  Widget build(BuildContext context) {
+    final colors = Theme.of(context).colorScheme;
+    final textTheme = Theme.of(context).textTheme;
+
+    return SafeArea(
+      child: ListView(
+        padding: const EdgeInsets.fromLTRB(20, 18, 20, 24),
+        children: [
+          Row(
+            mainAxisAlignment: MainAxisAlignment.spaceBetween,
+            children: [
+              Expanded(
+                child: Column(
+                  crossAxisAlignment: CrossAxisAlignment.start,
+                  children: [
+                    Text(
+                      'Hive Groups',
+                      style: textTheme.headlineMedium?.copyWith(fontWeight: FontWeight.w800),
+                    ),
+                    const SizedBox(height: 4),
+                    Text(
+                      'Accountability groups with unique invite codes',
+                      style: textTheme.bodyMedium?.copyWith(color: colors.onSurfaceVariant),
+                    ),
+                  ],
+                ),
+              ),
+              FilledButton.icon(
+                onPressed: _showCreateGroupDialog,
+                icon: const Icon(Icons.group_add_outlined, size: 18),
+                label: const Text('Create Hive'),
+              ),
+            ],
+          ),
+          const SizedBox(height: 20),
+          ..._groups.map((group) {
+            return Padding(
+              padding: const EdgeInsets.only(bottom: 12),
+              child: Card(
+                child: Padding(
+                  padding: const EdgeInsets.all(16),
+                  child: Column(
+                    crossAxisAlignment: CrossAxisAlignment.start,
+                    children: [
+                      Row(
+                        children: [
+                          Container(
+                            padding: const EdgeInsets.all(10),
+                            decoration: BoxDecoration(
+                              color: colors.primaryContainer,
+                              borderRadius: BorderRadius.circular(12),
+                            ),
+                            child: Icon(Icons.hive_outlined, color: colors.onPrimaryContainer),
+                          ),
+                          const SizedBox(width: 12),
+                          Expanded(
+                            child: Column(
+                              crossAxisAlignment: CrossAxisAlignment.start,
+                              children: [
+                                Text(
+                                  group.name,
+                                  style: textTheme.titleMedium?.copyWith(fontWeight: FontWeight.w700),
+                                ),
+                                Text(
+                                  group.description,
+                                  style: textTheme.bodySmall?.copyWith(color: colors.onSurfaceVariant),
+                                ),
+                              ],
+                            ),
+                          ),
+                          Chip(
+                            label: Text('${group.memberCount} members'),
+                            visualDensity: VisualDensity.compact,
+                          ),
+                        ],
+                      ),
+                      const SizedBox(height: 12),
+                      Container(
+                        padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 8),
+                        decoration: BoxDecoration(
+                          color: colors.surfaceContainerLow,
+                          borderRadius: BorderRadius.circular(12),
+                        ),
+                        child: Row(
+                          mainAxisAlignment: MainAxisAlignment.spaceBetween,
+                          children: [
+                            Row(
+                              children: [
+                                Icon(Icons.vpn_key_outlined, size: 16, color: colors.primary),
+                                const SizedBox(width: 8),
+                                Text(
+                                  group.inviteCode,
+                                  style: textTheme.labelLarge?.copyWith(
+                                    fontWeight: FontWeight.w800,
+                                    letterSpacing: 1.2,
+                                  ),
+                                ),
+                              ],
+                            ),
+                            TextButton.icon(
+                              onPressed: () => _copyCode(group.inviteCode),
+                              icon: const Icon(Icons.copy_rounded, size: 16),
+                              label: const Text('Copy'),
+                            ),
+                          ],
+                        ),
+                      ),
+                    ],
+                  ),
+                ),
+              ),
+            );
+          }),
+        ],
+      ),
+    );
+  }
+}
